@@ -3,11 +3,11 @@
 Type-led video in the brand look (navy/orange, Archivo + Public Sans): a running
 checklist per chapter with a 4-weeks-to-moving-day rail, timed to Arthur's one take
 (narration/2026-12-13-apartment-moving-checklist/vo/full.mp3 + alignment.json).
-Audio: src/common/cam_mix.py (-14 LUFS / -1 dBTP), voice + sting, no bed yet.
+Audio: src/common/cam_mix.py (-14 LUFS / -1 dBTP), voice + calm Pixabay bed + sting B.
 Also writes captions (.srt), YouTube chapters (.txt) and the thumbnail (.jpg).
 
-Usage: python render.py <out_dir> <sting.mp3> <musa_cutout.png>
-(The sting and the cut-out are not in this public repo: Drive, CAM Marketing Photos.)
+Usage: python render.py <out_dir> <sting.mp3> <musa_cutout.png> [bed.mp3]
+(The sting, the bed and the cut-out are not in this public repo: Drive, CAM Marketing Photos.)
 """
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw
@@ -244,7 +244,7 @@ def thumbnail(cutout, path):
     im.convert("RGB").save(path, quality=92)
 
 
-def main(out_dir, sting, cutout):
+def main(out_dir, sting, cutout, bed=None):
     os.makedirs(out_dir, exist_ok=True)
     work = os.path.join(out_dir, "work")
     os.makedirs(work, exist_ok=True)
@@ -278,7 +278,7 @@ def main(out_dir, sting, cutout):
                     "-crf", "18", "-t", str(total), silent], check=True)
 
     audio = os.path.join(work, "final_audio.wav")
-    r = mix_video_audio(voice=voice, music=None, sting=sting, out=audio, total=total,
+    r = mix_video_audio(voice=voice, music=bed, sting=sting, out=audio, total=total,
                         end_card_start=end_start, voice_start=VOICE_START)
     assert r["pass"], r
     out = os.path.join(out_dir, f"{SLUG}.mp4")
